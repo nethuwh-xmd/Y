@@ -1,0 +1,28 @@
+// netlify/functions/chat.js
+import fetch from "node-fetch";
+
+export async function handler(event) {
+  try {
+    const { message } = JSON.parse(event.body);
+
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer sk-proj-XXXXXXXXXXXXXXXXXXXX" // <-- API KEY HERE
+      },
+      body: JSON.stringify({
+        model: "gpt-3.5-turbo",
+        messages: [{ role: "user", content: message }]
+      })
+    });
+
+    const data = await response.json();
+    return {
+      statusCode: 200,
+      body: JSON.stringify({ reply: data.choices[0].message.content })
+    };
+  } catch (error) {
+    return { statusCode: 500, body: JSON.stringify({ error: error.message }) };
+  }
+}
